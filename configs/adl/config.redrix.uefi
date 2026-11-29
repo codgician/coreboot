@@ -9,4 +9,5 @@ CONFIG_EC_GOOGLE_CHROMEEC_FIRMWARE_FILE="3rdparty/blobs/mainboard/google/brya/br
 CONFIG_HAVE_ME_BIN=y
 CONFIG_DO_NOT_TOUCH_DESCRIPTOR_REGION=y
 CONFIG_TPM_MEASURED_BOOT=y
-CONFIG_EDK2_CUSTOM_BUILD_PARAMS="--pcd gUefiPayloadPkgTokenSpaceGuid.PcdMemoryTypeEfiACPIReclaimMemory=0x40"
+CONFIG_EDK2_CUSTOM_BUILD_PARAMS="--pcd gUefiPayloadPkgTokenSpaceGuid.PcdMemoryTypeEfiACPIReclaimMemory=0x40 --pcd gUefiPayloadPkgTokenSpaceGuid.PcdMemoryTypeEfiACPIMemoryNVS=0x20"
+CONFIG_EDK2_CR50_I2C_TPM=y
