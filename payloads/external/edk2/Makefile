@@ -206,6 +206,21 @@ endif
 ifeq ($(CONFIG_EDK2_DISABLE_TPM),y)
 BUILD_STR += -D TPM_ENABLE=FALSE
 endif
+# TPM_CR50_I2C			= FALSE
+ifeq ($(CONFIG_EDK2_CR50_I2C_TPM),y)
+BUILD_STR += -D TPM_CR50_I2C=TRUE
+BUILD_STR += --pcd gUefiPayloadPkgTokenSpaceGuid.PcdTpmI2cPciDevFn=$(CONFIG_EDK2_CR50_I2C_TPM_PCI_DEVFN)
+BUILD_STR += --pcd gUefiPayloadPkgTokenSpaceGuid.PcdTpmI2cAddress=$(CONFIG_DRIVER_TPM_I2C_ADDR)
+BUILD_STR += --pcd gUefiPayloadPkgTokenSpaceGuid.PcdTpmI2cReadyGpe=$(CONFIG_TPM_TIS_ACPI_INTERRUPT)
+BUILD_STR += --pcd gUefiPayloadPkgTokenSpaceGuid.PcdTpmI2cReadyTimeoutMs=$(CONFIG_GOOGLE_TPM_IRQ_TIMEOUT_MS)
+# Measure the PCR bank coreboot measures and logs, so that edk2 continues
+# coreboot's TPM 2.0 event log consistently.
+EDK2_TPM2_HASH_MASK-$(CONFIG_TPM_HASH_SHA1) := 0x1
+EDK2_TPM2_HASH_MASK-$(CONFIG_TPM_HASH_SHA256) := 0x2
+EDK2_TPM2_HASH_MASK-$(CONFIG_TPM_HASH_SHA384) := 0x4
+EDK2_TPM2_HASH_MASK-$(CONFIG_TPM_HASH_SHA512) := 0x8
+BUILD_STR += --pcd gEfiSecurityPkgTokenSpaceGuid.PcdTpm2HashMask=$(EDK2_TPM2_HASH_MASK-y)
+endif
 # TIMER_SUPPORT			= HPET
 ifeq ($(CONFIG_EDK2_USE_LAPIC_TIMER),y)
 BUILD_STR += -D TIMER_SUPPORT=LAPIC

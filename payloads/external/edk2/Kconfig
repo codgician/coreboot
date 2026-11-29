@@ -322,10 +322,38 @@ config EDK2_GOP_FILE
 
 config EDK2_DISABLE_TPM
 	bool "Disable TPM support in edk2"
+	depends on !EDK2_CR50_I2C_TPM
 	default y if EDK2_REPO_MRCHROMEBOX && TPM_GOOGLE_CR50 && SOC_AMD_COMMON
 	help
 	  Select this option to disable TPM support in edk2. This is necessary to avoid boot
 	  hangs on some boards with a CR50 TPM, particularly those with an AMD Zen SoC.
+
+config EDK2_CR50_I2C_TPM
+	bool "Use the Cr50 TPM on the I2C bus in edk2"
+	depends on EDK2_REPO_MRCHROMEBOX && TPM_GOOGLE_CR50 && I2C_TPM && SOC_INTEL_ALDERLAKE
+	depends on TPM_MEASURED_BOOT && TPM_LOG_TPM2
+	help
+	  Build edk2's TCG2 support with its transport for a Google Cr50 TPM on an Intel
+	  LPSS I2C controller instead of the memory-mapped TPM interface. edk2 continues
+	  coreboot's TPM 2.0 event log and measures only the bank coreboot measures
+	  (TPM_HASH_*). If the TPM cannot be reached at startup, edk2 provides no TCG2
+	  protocol; if it fails later, edk2 stops measuring for the rest of the boot.
+
+config EDK2_CR50_I2C_TPM_PCI_DEVFN
+	hex
+	depends on EDK2_CR50_I2C_TPM
+	default 0xa8 if DRIVER_TPM_I2C_BUS = 0x0
+	default 0xa9 if DRIVER_TPM_I2C_BUS = 0x1
+	default 0xaa if DRIVER_TPM_I2C_BUS = 0x2
+	default 0xab if DRIVER_TPM_I2C_BUS = 0x3
+	default 0xc8 if DRIVER_TPM_I2C_BUS = 0x4
+	default 0xc9 if DRIVER_TPM_I2C_BUS = 0x5
+	default 0x80 if DRIVER_TPM_I2C_BUS = 0x6
+	default 0x81 if DRIVER_TPM_I2C_BUS = 0x7
+	help
+	  PCI device (bits 7:3) and function (bits 2:0) on bus 0 of the Alder Lake I2C
+	  controller DRIVER_TPM_I2C_BUS (PCH_DEVFN_I2C0-7). edk2 reuses the controller as
+	  coreboot configured it.
 
 config EDK2_USE_LAPIC_TIMER
 	bool "Use LAPIC timer instead of HPET"
